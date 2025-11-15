@@ -1,0 +1,109 @@
+### Get paginated users (valid token)
+GET http://localhost:5036/api/users?page=1&pageSize=25
+Accept: application/json
+Authorization: Bearer my-secret-token
+
+### Filter by department (valid token)
+GET http://localhost:5036/api/users?department=HR&page=1&pageSize=10
+Accept: application/json
+Authorization: Bearer my-secret-token
+
+### Get non-existent user (should be 404, valid token)
+GET http://localhost:5036/api/users/9999
+Accept: application/json
+Authorization: Bearer my-secret-token
+
+### Create invalid user (empty name, bad email -> 400, valid token)
+POST http://localhost:5036/api/users
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer my-secret-token
+
+{
+  "name": "",
+  "email": "not-an-email",
+  "department": ""
+}
+
+### Create valid user (should be 201, valid token)
+POST http://localhost:5036/api/users
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer my-secret-token
+
+{
+  "name": "Alice",
+  "email": "alice@techhive.com",
+  "department": "HR"
+}
+
+### Create duplicate email (should be 409, valid token)
+POST http://localhost:5036/api/users
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer my-secret-token
+
+{
+  "name": "Another Alice",
+  "email": "alice@techhive.com",
+  "department": "HR"
+}
+
+### Update non-existent user (should be 404, valid token)
+PUT http://localhost:5036/api/users/9999
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer my-secret-token
+
+{
+  "name": "Nobody",
+  "email": "nobody@techhive.com",
+  "department": "IT"
+}
+
+### Update user with conflicting email (should be 409, valid token)
+PUT http://localhost:5036/api/users/1
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer my-secret-token
+
+{
+  "name": "Alice Updated",
+  "email": "alice@techhive.com",
+  "department": "HR"
+}
+
+### Delete non-existent user (should be 404, valid token)
+DELETE http://localhost:5036/api/users/9999
+Accept: application/json
+Authorization: Bearer my-secret-token
+
+
+# -------------------------
+# 🔐 Authentication Scenarios
+# -------------------------
+
+### Access without token (should be 401 Unauthorized)
+GET http://localhost:5036/api/users
+Accept: application/json
+
+### Access with invalid token (should be 401 Unauthorized)
+GET http://localhost:5036/api/users
+Accept: application/json
+Authorization: Bearer wrong-token
+
+
+# -------------------------
+# ⚠️ Error Handling Scenarios
+# -------------------------
+
+### Trigger unhandled exception (simulate by sending malformed JSON)
+POST http://localhost:5036/api/users
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer my-secret-token
+
+{
+  "name": "Bob",
+  "email": "bob@techhive.com",
+  "department": "IT"   // Missing closing brace will cause error
